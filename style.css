@@ -258,8 +258,8 @@ body {
 
 .moon-crescent {
   position: absolute;
-  right: max(14%, 38px);
-  top: max(11%, 74px);
+  right: max(10%, 28px);
+  top: max(14%, 108px);
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -337,10 +337,10 @@ body {
   position: absolute;
   inset: 0;
   padding:
-    max(38px, calc(env(safe-area-inset-top) + 16px))
-    max(16px, env(safe-area-inset-right))
-    max(16px, env(safe-area-inset-bottom))
-    max(16px, env(safe-area-inset-left));
+    max(14px, calc(env(safe-area-inset-top) + 12px))
+    max(14px, env(safe-area-inset-right))
+    max(10px, calc(env(safe-area-inset-bottom) + 6px))
+    max(14px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   opacity: 0;
@@ -464,7 +464,7 @@ label:focus-visible {
 }
 
 .app-brand-name {
-  font-size: 1.15rem;
+  font-size: 0.9rem;
   font-weight: 800;
   white-space: nowrap;
   overflow: hidden;
@@ -472,7 +472,7 @@ label:focus-visible {
 }
 
 .app-brand-theme {
-  font-size: 0.8rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   color: var(--accent-bright);
@@ -733,13 +733,14 @@ label:focus-visible {
 }
 
 .daily-pill {
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
   background: rgba(250, 204, 21, 0.18);
   color: var(--accent-bright);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .btn-daily.completed .daily-pill {
@@ -2615,12 +2616,23 @@ label:focus-visible {
   .mb-body { width: 32px; height: 62px; }
   .dock-circle { width: 42px; height: 42px; }
   .footer-dock { padding: 8px 8px 7px; }
+  .screen {
+    padding-top: max(10px, calc(env(safe-area-inset-top) + 8px));
+    padding-bottom: max(8px, calc(env(safe-area-inset-bottom) + 4px));
+  }
 }
 
 @media (max-width: 360px) {
   .levels-grid { grid-template-columns: repeat(3, 1fr); }
   .theme-bar-label { display: none; }
   .home-theme-bar { justify-content: center; }
+  .app-bottom-nav { padding: 6px 4px; }
+}
+
+@media (max-width: 340px) {
+  .profile-avatar-sm { width: 38px; height: 38px; }
+  .app-brand-name { font-size: 0.84rem; }
+  .app-brand-theme { font-size: 0.58rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2633,8 +2645,8 @@ label:focus-visible {
    POLISH v2: Profile chip level badge + premium motion
    ========================================================================== */
 .profile-avatar-sm {
-  width: 55px;
-  height: 55px;
+  width: 40px;
+  height: 40px;
   position: relative;
 }
 
