@@ -1,5 +1,5 @@
 /* Color Pour — Lightweight Offline-Ready Service Worker */
-const CACHE_NAME = 'color-pour-v1.3';
+const CACHE_NAME = 'color-pour-v2.2';
 const ASSETS = [
   './',
   './index.html',

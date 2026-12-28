@@ -71,14 +71,80 @@ window.ColorPour = window.ColorPour || {};
     return 10;
   }
 
-  // Fair 3-star par move target for a given level
-  function getStarRating(levelNum, moves) {
-    const colors = getColorCountForLevel(levelNum);
-    const threeStarMax = colors * 3 + 2;
-    const twoStarMax = Math.ceil(threeStarMax * 1.48);
-    if (moves <= threeStarMax) return 3;
-    if (moves <= twoStarMax) return 2;
+  // Fair 3-star par targets (BOTH Moves AND Time)
+  function getStarThresholds(levelNum, isDaily) {
+    const colors = isDaily ? 5 : getColorCountForLevel(levelNum);
+    const threeStarMaxMoves = colors * 3 + 2;
+    const twoStarMaxMoves = Math.ceil(threeStarMaxMoves * 1.48);
+    const threeStarMaxSec = colors * 12 + 12; // e.g., Lv1 (3 colors): 48s, Lv3 (5 colors): 72s
+    const twoStarMaxSec = Math.ceil(threeStarMaxSec * 1.75);
+    return { threeStarMaxMoves, twoStarMaxMoves, threeStarMaxSec, twoStarMaxSec };
+  }
+
+  function getStarRating(levelNum, moves, elapsedSec, isDaily) {
+    const { threeStarMaxMoves, twoStarMaxMoves, threeStarMaxSec, twoStarMaxSec } = getStarThresholds(levelNum, isDaily);
+    const sec = typeof elapsedSec === 'number' ? elapsedSec : 0;
+    if (moves <= threeStarMaxMoves && sec <= threeStarMaxSec) return 3;
+    if (moves <= twoStarMaxMoves && sec <= twoStarMaxSec) return 2;
     return 1;
+  }
+
+  // Deterministic Daily Challenge puzzle seeded by YYYY-MM-DD
+  function generateDailyLevel(dateKey) {
+    let hash = 2166136261;
+    for (let i = 0; i < dateKey.length; i++) {
+      hash ^= dateKey.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    const rng = createRng(hash >>> 0);
+    const colorCount = 5;
+    const emptyCount = 2;
+    let bestBottles = null;
+    let bestEntropy = -1;
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const pool = [];
+      for (let c = 0; c < colorCount; c++) {
+        for (let k = 0; k < CAPACITY; k++) pool.push(c);
+      }
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const tmp = pool[i];
+        pool[i] = pool[j];
+        pool[j] = tmp;
+      }
+      const candidate = [];
+      for (let b = 0; b < colorCount; b++) candidate.push(pool.slice(b * CAPACITY, (b + 1) * CAPACITY));
+      for (let e = 0; e < emptyCount; e++) candidate.push([]);
+      if (isLevelSolved(candidate) || candidate.some((b) => b.length === CAPACITY && isBottleComplete(b))) continue;
+      let transitions = 0;
+      for (let b = 0; b < colorCount; b++) {
+        for (let k = 1; k < CAPACITY; k++) {
+          if (candidate[b][k] !== candidate[b][k - 1]) transitions++;
+        }
+      }
+      if (transitions > bestEntropy) {
+        bestEntropy = transitions;
+        bestBottles = candidate;
+      }
+    }
+    return bestBottles;
+  }
+
+  // Check if at least one meaningful legal move exists (for Smart Stuck Detector)
+  function hasAnyValidMove(bottles) {
+    for (let i = 0; i < bottles.length; i++) {
+      const src = bottles[i];
+      if (src.length === 0 || isBottleComplete(src)) continue;
+      const srcMono = isBottleMono(src);
+      for (let j = 0; j < bottles.length; j++) {
+        if (i === j) continue;
+        const dst = bottles[j];
+        if (!canPour(src, dst)) continue;
+        if (srcMono && dst.length === 0) continue;
+        return true;
+      }
+    }
+    return false;
   }
 
   // Generate a guaranteed-solvable level with progressive difficulty
@@ -216,13 +282,16 @@ window.ColorPour = window.ColorPour || {};
   window.ColorPour.Levels = {
     CAPACITY,
     getColorCountForLevel,
+    getStarThresholds,
     getStarRating,
     generateLevel,
+    generateDailyLevel,
     canPour,
     getPourCount,
     isBottleComplete,
     isBottleMono,
     isLevelSolved,
+    hasAnyValidMove,
     findBestMove
   };
 })();

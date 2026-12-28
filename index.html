@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#070d21" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Color Pour — Midnight Liquid Sort Puzzle</title>
@@ -17,6 +18,15 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Silky Branded App Splash Screen (auto-fades in 0.85s) -->
+  <div class="splash-overlay" id="splashOverlay" aria-hidden="true">
+    <div class="splash-inner">
+      <img src="favicon.svg" alt="" class="splash-logo" width="76" height="76" />
+      <span class="splash-title">COLOR POUR</span>
+      <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+    </div>
+  </div>
+
   <!-- Atmospheric Midnight Forest Backdrop -->
   <div class="scene-backdrop" aria-hidden="true">
     <div class="sky-glow"></div>
@@ -48,14 +58,14 @@
          =================================================================== -->
     <section class="screen screen-home active" id="screenHome" aria-label="Home screen">
       <header class="home-top">
-        <!-- Player Profile / Brand Chip (tapping opens Settings) -->
-        <button type="button" class="profile-chip" id="homeProfileChip" title="Edit Profile & Settings">
+        <!-- Player Profile Chip (tapping opens dedicated Player Profile screen) -->
+        <button type="button" class="profile-chip" id="homeProfileChip" title="View Player Profile">
           <div class="profile-avatar-sm" id="homeAvatarWrap">
-            <img src="favicon.svg" alt="Player avatar" id="homeAvatarImg" width="34" height="34" />
+            <img src="favicon.svg" alt="Player avatar" id="homeAvatarImg" width="55" height="55" />
           </div>
           <div class="app-brand-meta">
             <span class="app-brand-name" id="homePlayerName">Player</span>
-            <span class="app-brand-theme" id="homeThemeLabel">MIDNIGHT</span>
+            <span class="app-brand-theme" id="homeRankLabel">LEVEL 1</span>
           </div>
         </button>
 
@@ -131,7 +141,7 @@
           <span class="sep">•</span>
           <span>★ <strong id="homeStarsCount">0</strong></span>
           <span class="sep">•</span>
-          <span>Rewards: <strong id="homeRewardsCount">0/3</strong></span>
+          <span>🪙 <strong id="homeCoinsCount">100</strong></span>
         </div>
 
         <button type="button" class="btn-hero-play" id="homePlayBtn">
@@ -139,9 +149,17 @@
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
           <span id="homePlayText">PLAY LEVEL 1</span>
         </button>
+
+        <button type="button" class="btn-daily" id="dailyBtn">
+          <span class="daily-left">
+            <span class="daily-flame" aria-hidden="true">🔥</span>
+            <span class="daily-label" id="dailyBtnLabel">Daily Challenge</span>
+          </span>
+          <span class="daily-pill" id="dailyStreakPill">+3★</span>
+        </button>
       </div>
 
-      <!-- Professional 5-Tab Mobile App Bottom Navigation Bar -->
+      <!-- Clean 5-Tab Mobile App Bottom Navigation Bar: Home · Levels · Shop · Rewards · Settings -->
       <nav class="app-bottom-nav" aria-label="Main navigation">
         <button type="button" class="nav-tab active" data-nav="home" aria-current="page">
           <span class="nav-ico">
@@ -165,6 +183,17 @@
           <span>Levels</span>
         </button>
 
+        <button type="button" class="nav-tab" id="openShopBtn" data-nav="shop">
+          <span class="nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+          </span>
+          <span>Shop</span>
+        </button>
+
         <button type="button" class="nav-tab" id="openRewardsBtn" data-nav="rewards">
           <span class="nav-ico">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -174,19 +203,9 @@
               <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
               <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
             </svg>
+            <span class="nav-notif-dot hidden" id="rewardsNotifDot" aria-hidden="true"></span>
           </span>
           <span>Rewards</span>
-        </button>
-
-        <button type="button" class="nav-tab" id="openHowToBtn">
-          <span class="nav-ico">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-              <line x1="12" y1="17" x2="12.01" y2="17"></line>
-            </svg>
-          </span>
-          <span>Guide</span>
         </button>
 
         <button type="button" class="nav-tab" id="openSettingsBtn" data-nav="settings">
@@ -222,9 +241,9 @@
     </section>
 
     <!-- ===================================================================
-         SCREEN 3: REWARDS VAULT
+         SCREEN 2B: SHOP (BOOSTERS, BOTTLE SKINS & VIP THEMES)
          =================================================================== -->
-    <section class="screen screen-sub" id="screenRewards" aria-label="Rewards Vault">
+    <section class="screen screen-sub" id="screenShop" aria-label="Game Shop">
       <header class="sub-header">
         <button type="button" class="icon-btn back-btn" data-back-btn aria-label="Back to Home">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -232,13 +251,175 @@
           </svg>
         </button>
         <div class="sub-header-title">
-          <h2>REWARDS VAULT</h2>
-          <span>Vouchermatic milestone vouchers</span>
+          <h2>SHOP</h2>
+          <span>Boosters, bottle styles &amp; themes</span>
         </div>
-        <div class="header-spacer"></div>
+        <div class="coin-pill" title="Your Coins">
+          <span>🪙</span>
+          <strong id="shopCoinsVal">100</strong>
+        </div>
       </header>
 
-      <div class="rewards-list" id="rewardsList"></div>
+      <!-- Shop Category Filter Tabs -->
+      <div class="shop-cat-tabs" id="shopCatTabs" role="tablist" aria-label="Shop categories">
+        <button type="button" class="shop-cat-btn active" data-shop-cat="all">All</button>
+        <button type="button" class="shop-cat-btn" data-shop-cat="boosters">Boosters</button>
+        <button type="button" class="shop-cat-btn" data-shop-cat="bottles">Bottles</button>
+        <button type="button" class="shop-cat-btn" data-shop-cat="caps">Caps</button>
+        <button type="button" class="shop-cat-btn" data-shop-cat="colors">Colors</button>
+        <button type="button" class="shop-cat-btn" data-shop-cat="themes">Themes</button>
+      </div>
+
+      <div class="settings-scroll">
+        <!-- Free Daily Gift Banner -->
+        <div class="shop-gift-banner" id="shopGiftBanner" data-shop-section="all">
+          <div class="shop-item-left">
+            <span class="s-ico s-ico-gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5" rx="1"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>
+            </span>
+            <div class="setting-info">
+              <span class="setting-name">Free Daily Coins <span class="shop-item-tag">FREE</span></span>
+              <span class="setting-sub" id="dailyGiftSub">Claim +10 🪙 every day</span>
+            </div>
+          </div>
+          <button type="button" class="btn-buy" id="claimDailyGiftBtn">Claim +10</button>
+        </div>
+
+        <!-- Power-Up Boosters -->
+        <div class="settings-card" data-shop-section="boosters">
+          <span class="settings-section-label">POWER-UP BOOSTERS</span>
+          <div class="shop-boosters-list" id="shopBoostersList"></div>
+        </div>
+
+        <!-- Bottle Skins (2 Free + 6 Premium) -->
+        <div class="settings-card" data-shop-section="bottles">
+          <span class="settings-section-label">BOTTLE SKINS (8 STYLES)</span>
+          <div class="shop-bottles-grid" id="shopBottlesGrid"></div>
+        </div>
+
+        <!-- Bottle Cap / Cork Styles -->
+        <div class="settings-card" data-shop-section="caps">
+          <span class="settings-section-label">COMPLETION CAPS &amp; CORKS</span>
+          <div class="shop-bottles-grid" id="shopCapsGrid"></div>
+        </div>
+
+        <!-- Liquid Color Palettes -->
+        <div class="settings-card" data-shop-section="colors">
+          <span class="settings-section-label">LIQUID COLOR PACKS</span>
+          <div class="shop-boosters-list" id="shopPalettesList"></div>
+        </div>
+
+        <!-- Scene Themes (3 Free + 4 VIP) -->
+        <div class="settings-card" data-shop-section="themes">
+          <span class="settings-section-label">SCENE THEMES (7 SKIES)</span>
+          <div class="shop-boosters-list" id="shopThemesList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SCREEN 3: REWARDS HUB (SPIN WHEEL, 7-DAY STREAK, QUESTS, VOUCHERS, BADGES)
+         =================================================================== -->
+    <section class="screen screen-sub" id="screenRewards" aria-label="Rewards Hub">
+      <header class="sub-header">
+        <button type="button" class="icon-btn back-btn" data-back-btn aria-label="Back to Home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <div class="sub-header-title">
+          <h2>REWARDS HUB</h2>
+          <span>Spin, check-in, quests &amp; vouchers</span>
+        </div>
+        <div class="coin-pill" title="Your Coins">
+          <span>🪙</span>
+          <strong id="rewardsCoinsVal">100</strong>
+        </div>
+      </header>
+
+      <!-- Rewards Category Tabs -->
+      <div class="shop-cat-tabs" id="rewardsCatTabs" role="tablist" aria-label="Rewards categories">
+        <button type="button" class="shop-cat-btn active" data-rew-tab="daily">Daily</button>
+        <button type="button" class="shop-cat-btn" data-rew-tab="quests">Quests</button>
+        <button type="button" class="shop-cat-btn" data-rew-tab="vouchers">Vouchers</button>
+        <button type="button" class="shop-cat-btn" data-rew-tab="badges">Badges</button>
+      </div>
+
+      <div class="settings-scroll">
+        <!-- TAB 1: DAILY (LUCKY SPIN WHEEL + 7-DAY LOGIN STREAK) -->
+        <div class="rew-pane" data-rew-pane="daily">
+          <div class="settings-card spin-card">
+            <div class="spin-card-head">
+              <div>
+                <span class="settings-section-label">DAILY LUCKY SPIN</span>
+                <p class="spin-sub" id="spinStatusSub">1 free spin every day · Win coins or boosters</p>
+              </div>
+              <span class="shop-item-tag" id="spinBadgeTag">FREE</span>
+            </div>
+
+            <div class="spin-stage">
+              <div class="spin-pointer" aria-hidden="true">▼</div>
+              <div class="spin-bezel">
+                <canvas id="spinWheelCanvas" width="210" height="210" aria-label="Lucky Spin Wheel"></canvas>
+                <div class="spin-hub" aria-hidden="true">✦</div>
+              </div>
+            </div>
+
+            <button type="button" class="btn-primary spin-action-btn" id="spinWheelBtn">
+              <span>SPIN FOR FREE</span>
+            </button>
+          </div>
+
+          <div class="settings-card">
+            <div class="spin-card-head">
+              <div>
+                <span class="settings-section-label">7-DAY CHECK-IN STREAK</span>
+                <p class="spin-sub" id="loginStreakSub">Day 1 ready to claim</p>
+              </div>
+              <span class="daily-streak-pill" id="loginStreakPill">🔥 Day 1</span>
+            </div>
+            <div class="calendar-grid" id="loginCalendarGrid"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: QUESTS + STAR CHEST -->
+        <div class="rew-pane hidden" data-rew-pane="quests">
+          <div class="settings-card chest-card">
+            <div class="chest-top">
+              <div class="chest-ico" aria-hidden="true">🧰</div>
+              <div class="chest-meta">
+                <span class="settings-section-label" id="starChestTitle">STAR CHEST · 10 ★ MILESTONE</span>
+                <p class="spin-sub" id="starChestDesc">Earn 10 Stars to unlock +15 🪙 &amp; 1× Shuffle</p>
+              </div>
+            </div>
+            <div class="goal-bar-track chest-bar-track">
+              <div class="goal-bar-fill" id="starChestBar" style="width:0%"></div>
+            </div>
+            <div class="chest-foot">
+              <span class="chest-nums" id="starChestNums">0 / 10 ★</span>
+              <button type="button" class="btn-buy" id="claimStarChestBtn" disabled>Locked</button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <span class="settings-section-label">DAILY MISSIONS</span>
+            <div class="quests-list" id="dailyQuestsList"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: VOUCHERMATIC BRAND VOUCHERS -->
+        <div class="rew-pane hidden" data-rew-pane="vouchers">
+          <div class="rewards-list" id="rewardsList"></div>
+        </div>
+
+        <!-- TAB 4: CAREER ACHIEVEMENTS / BADGES -->
+        <div class="rew-pane hidden" data-rew-pane="badges">
+          <div class="settings-card">
+            <span class="settings-section-label">CAREER ACHIEVEMENTS</span>
+            <div class="badges-list" id="achievementsList"></div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ===================================================================
@@ -253,46 +434,37 @@
         </button>
         <div class="sub-header-title">
           <h2>SETTINGS</h2>
-          <span>Profile, audio &amp; preferences</span>
+          <span>Audio, gameplay &amp; preferences</span>
         </div>
         <div class="header-spacer"></div>
       </header>
 
       <div class="settings-scroll">
-        <!-- Player Profile Card -->
-        <div class="settings-card">
-          <span class="settings-section-label">PLAYER PROFILE</span>
-          <div class="profile-editor">
-            <div class="avatar-upload-wrap">
-              <img src="favicon.svg" alt="Profile picture" class="profile-avatar-lg" id="settingsAvatarImg" />
-              <label class="avatar-cam-btn" for="avatarFileInput" title="Upload profile photo">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                  <circle cx="12" cy="13" r="4"></circle>
-                </svg>
-              </label>
-              <input type="file" id="avatarFileInput" accept="image/*" class="sr-only" />
-            </div>
-
-            <div class="profile-fields">
-              <label class="field-label" for="playerNameInput">Display Name</label>
-              <div class="name-input-row">
-                <input type="text" id="playerNameInput" class="text-input" maxlength="20" placeholder="Enter your name" />
-                <button type="button" class="btn-save-sm" id="saveNameBtn">Save</button>
-              </div>
-              <button type="button" class="link-reset-avatar" id="resetAvatarBtn">Use default icon</button>
-            </div>
+        <!-- Quick Profile Link Row (just like flagship iOS/mobile apps) -->
+        <button type="button" class="settings-profile-row" id="settingsToProfileBtn">
+          <img src="favicon.svg" alt="Player avatar" class="sp-avatar" id="settingsMiniAvatar" />
+          <div class="sp-meta">
+            <span class="sp-name" id="settingsMiniName">Player</span>
+            <span class="sp-sub">Edit profile, stats &amp; bottle collection</span>
           </div>
-        </div>
+          <svg class="sp-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
 
-        <!-- Audio & Visual Preferences -->
+        <!-- Audio & Experience -->
         <div class="settings-card">
-          <span class="settings-section-label">AUDIO &amp; EXPERIENCE</span>
+          <span class="settings-section-label">AUDIO</span>
 
           <div class="setting-row">
-            <div class="setting-info">
-              <span class="setting-name">Sound Effects</span>
-              <span class="setting-sub">Liquid pouring, glass clinks &amp; chimes</span>
+            <div class="setting-left">
+              <span class="s-ico s-ico-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+              </span>
+              <div class="setting-info">
+                <span class="setting-name">Sound Effects</span>
+                <span class="setting-sub">Liquid pouring, clinks &amp; chimes</span>
+              </div>
             </div>
             <label class="toggle-switch">
               <input type="checkbox" id="toggleSound" checked />
@@ -300,10 +472,97 @@
             </label>
           </div>
 
+          <div class="setting-row setting-row-col">
+            <div class="slider-head">
+              <div class="setting-left">
+                <span class="s-ico s-ico-gold" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line></svg>
+                </span>
+                <span class="setting-name">Master Volume</span>
+              </div>
+              <span class="slider-val" id="volumeValLabel">72%</span>
+            </div>
+            <input type="range" id="volumeSlider" class="range-slider" min="0" max="100" value="72" aria-label="Master volume" />
+          </div>
+
           <div class="setting-row">
-            <div class="setting-info">
-              <span class="setting-name">Haptic Vibration</span>
-              <span class="setting-sub">Tactile feedback on mobile devices</span>
+            <div class="setting-left">
+              <span class="s-ico s-ico-purple" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+              </span>
+              <div class="setting-info">
+                <span class="setting-name">Ambient Night Music</span>
+                <span class="setting-sub">Soft relaxing chord pad</span>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggleMusic" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Gameplay & Accessibility -->
+        <div class="settings-card">
+          <span class="settings-section-label">GAMEPLAY &amp; ACCESSIBILITY</span>
+
+          <div class="setting-row">
+            <div class="setting-left">
+              <span class="s-ico s-ico-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              </span>
+              <div class="setting-info">
+                <span class="setting-name">Pour Speed</span>
+                <span class="setting-sub">Smooth or fast pouring</span>
+              </div>
+            </div>
+            <div class="seg-control" role="radiogroup" aria-label="Pour speed">
+              <button type="button" class="seg-btn active" data-pour-speed="normal">Normal</button>
+              <button type="button" class="seg-btn" data-pour-speed="fast">Fast</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-left">
+              <span class="s-ico s-ico-cyan" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2"></path><path d="M9 2h6"></path></svg>
+              </span>
+              <div class="setting-info">
+                <span class="setting-name">Show Level Timer</span>
+                <span class="setting-sub">Hide for relaxed untimed play</span>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggleTimer" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-left">
+              <span class="s-ico s-ico-emerald" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              </span>
+              <div class="setting-info">
+                <span class="setting-name">Colorblind Symbols</span>
+                <span class="setting-sub">Distinct icons inside each color</span>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggleColorblind" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-left">
+              <span class="s-ico s-ico-rose" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="16" rx="2"></rect><path d="M3 8v8"></path><path d="M21 8v8"></path></svg>
+              </span>
+              <div class="setting-info">
+                <span class="setting-name">Haptic Vibration</span>
+                <span class="setting-sub">Tactile feedback on mobile</span>
+              </div>
             </div>
             <label class="toggle-switch">
               <input type="checkbox" id="toggleHaptics" checked />
@@ -312,9 +571,14 @@
           </div>
 
           <div class="setting-row">
-            <div class="setting-info">
-              <span class="setting-name">Sky Animations</span>
-              <span class="setting-sub">Drifting fireflies &amp; starlight effects</span>
+            <div class="setting-left">
+              <span class="s-ico s-ico-gold" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path></svg>
+              </span>
+              <div class="setting-info">
+                <span class="setting-name">Sky Animations</span>
+                <span class="setting-sub">Drifting fireflies &amp; starlight</span>
+              </div>
             </div>
             <label class="toggle-switch">
               <input type="checkbox" id="toggleEffects" checked />
@@ -342,17 +606,119 @@
           </div>
         </div>
 
-        <!-- Data & App Info -->
+        <!-- Data, Share & About -->
         <div class="settings-card">
-          <span class="settings-section-label">DATA &amp; ABOUT</span>
+          <span class="settings-section-label">APP &amp; DATA</span>
+          <div class="settings-btn-row">
+            <button type="button" class="btn-soft" id="shareGameBtn">Share Game</button>
+            <button type="button" class="btn-soft" id="settingsGuideBtn">How to Play</button>
+          </div>
           <button type="button" class="btn-danger-outline" id="resetProgressBtn">Reset Game Progress</button>
-          <p class="app-version-note">Color Pour v1.2 · Pure HTML5 Canvas &amp; Web Audio</p>
+          <p class="app-version-note">Color Pour v1.3 · 100% Offline Privacy (Local Storage Only)</p>
         </div>
       </div>
     </section>
 
     <!-- ===================================================================
-         SCREEN 5: GAMEPLAY SCREEN
+         SCREEN 5: DEDICATED PLAYER PROFILE SCREEN
+         =================================================================== -->
+    <section class="screen screen-sub" id="screenProfile" aria-label="Player Profile">
+      <header class="sub-header">
+        <button type="button" class="icon-btn back-btn" data-back-btn aria-label="Back to Home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <div class="sub-header-title">
+          <h2>PLAYER PROFILE</h2>
+          <span>Your stats, avatar &amp; bottle styles</span>
+        </div>
+        <div class="header-spacer"></div>
+      </header>
+
+      <div class="settings-scroll">
+        <!-- Compact Luxury Profile Header Card -->
+        <div class="profile-hero-card">
+          <div class="profile-compact-row">
+            <div class="avatar-upload-wrap avatar-compact">
+              <img src="favicon.svg" alt="Profile picture" class="profile-avatar-md" id="settingsAvatarImg" />
+              <label class="avatar-cam-btn avatar-cam-sm" for="avatarFileInput" title="Change profile photo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </label>
+              <input type="file" id="avatarFileInput" accept="image/*" class="sr-only" />
+            </div>
+
+            <div class="profile-compact-info">
+              <div class="profile-name-display" id="profileNameDisplay">
+                <h3 class="profile-hero-name" id="profileHeroName">Player</h3>
+                <button type="button" class="btn-edit-pencil" id="editNameTrigger" aria-label="Edit display name" title="Edit name">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="profile-name-edit hidden" id="profileNameEdit">
+                <input type="text" id="playerNameInput" class="text-input" maxlength="20" placeholder="Enter your name" />
+                <button type="button" class="btn-save-sm" id="saveNameBtn">Save</button>
+              </div>
+
+              <div class="rank-pill" id="profileRankBadge">
+                <span class="rank-star" aria-hidden="true">✦</span>
+                <span id="profileRankText">APPRENTICE ALCHEMIST</span>
+              </div>
+              <button type="button" class="link-reset-avatar hidden" id="resetAvatarBtn">Restore default icon</button>
+            </div>
+          </div>
+
+          <div class="rank-progress-wrap">
+            <div class="rank-progress-meta">
+              <span id="profileNextGoal">Next unlock: Crystal Bottle</span>
+              <span class="rank-progress-nums" id="profileGoalNums">0 / 3 ★</span>
+            </div>
+            <div class="rank-bar">
+              <div class="rank-bar-fill" id="profileGoalBar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact 4-Column Stats Bar -->
+        <div class="settings-card">
+          <span class="settings-section-label">CAREER STATS</span>
+          <div class="profile-stats-strip">
+            <div class="ps-col">
+              <span class="ps-val" id="profBestLvl">1</span>
+              <span class="ps-lbl">Level</span>
+            </div>
+            <div class="ps-col">
+              <span class="ps-val ps-gold" id="profTotalStars">0</span>
+              <span class="ps-lbl">Stars ★</span>
+            </div>
+            <div class="ps-col">
+              <span class="ps-val ps-amber" id="profStreak">0</span>
+              <span class="ps-lbl">Streak</span>
+            </div>
+            <div class="ps-col">
+              <span class="ps-val ps-emerald" id="profRewards">0/3</span>
+              <span class="ps-lbl">Vouchers</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unlockable Bottle Collection (Custom Vector Silhouettes) -->
+        <div class="settings-card">
+          <span class="settings-section-label">BOTTLE COLLECTION</span>
+          <div class="settings-themes" id="bottleShapesGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SCREEN 6: GAMEPLAY SCREEN
          =================================================================== -->
     <section class="screen screen-game" id="screenGame" aria-label="Gameplay screen">
       <!-- Top Game Header -->
@@ -401,11 +767,15 @@
         </div>
       </header>
 
-      <!-- Compact 2-Pill Stats Strip -->
+      <!-- Compact 3-Pill Stats Strip (Moves + Live Star Par, Timer, Sorted) -->
       <div class="stats-bar">
         <div class="stat-chip">
-          <span class="stat-k">MOVES</span>
+          <span class="stat-k">MOVES <span class="live-stars" id="liveStars">★★★</span></span>
           <span class="stat-v" id="movesVal">0</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-k">TIME</span>
+          <span class="stat-v" id="timerVal">00:00</span>
         </div>
         <div class="stat-chip">
           <span class="stat-k">SORTED</span>
@@ -417,6 +787,11 @@
       <div class="stage-wrap" id="stageWrap" aria-label="Water sort bottle stage">
         <canvas id="gameCanvas" aria-label="Interactive liquid sorting bottles"></canvas>
         <div class="tap-guide" id="tapGuide">Tap a bottle to lift, then tap another to pour</div>
+        <div class="stuck-banner hidden" id="stuckBanner" role="alert">
+          <span>No moves left!</span>
+          <button type="button" class="stuck-shuffle-btn hidden" id="useShuffleBtn">Use Magic Shuffle</button>
+          <span class="stuck-sub" id="stuckSubText">Tap Undo or + Bottle</span>
+        </div>
       </div>
 
       <!-- Premium Floating Footer Action Dock -->
@@ -492,10 +867,14 @@
           <span class="voucher-tier" id="voucherTier">MILESTONE</span>
         </div>
         <div class="voucher-offer" id="voucherOffer">10% OFF</div>
-        <div class="voucher-code-row">
-          <code class="voucher-code" id="voucherCode">POUR10</code>
-          <button type="button" class="copy-btn" id="copyCodeBtn">Copy</button>
+        <div class="scratch-zone" id="scratchZone">
+          <div class="voucher-code-row">
+            <code class="voucher-code" id="voucherCode">POUR10</code>
+            <button type="button" class="copy-btn" id="copyCodeBtn">Copy</button>
+          </div>
+          <canvas class="scratch-canvas" id="scratchCanvas" aria-label="Scratch to reveal voucher code"></canvas>
         </div>
+        <button type="button" class="scratch-skip-btn" id="revealNowBtn">Scratch foil or tap here to reveal</button>
       </div>
 
       <div class="modal-stats">
@@ -508,8 +887,8 @@
           <span class="m-stat-val" id="modalMoves">0</span>
         </div>
         <div class="m-stat">
-          <span class="m-stat-label">BEST LVL</span>
-          <span class="m-stat-val" id="modalBest">1</span>
+          <span class="m-stat-label">TIME</span>
+          <span class="m-stat-val" id="modalTime">00:00</span>
         </div>
       </div>
 
@@ -521,7 +900,24 @@
             <polyline points="12 5 19 12 12 19"></polyline>
           </svg>
         </button>
-        <button type="button" class="btn-ghost" id="modalHomeBtn">Back to Home</button>
+        <div class="modal-sub-row">
+          <button type="button" class="btn-ghost" id="replayLevelBtn">↻ Replay</button>
+          <button type="button" class="btn-ghost" id="modalHomeBtn">Home</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 2-Step Native Confirmation Modal (Leave Game / Exit App / Restart / Reset) -->
+  <dialog class="win-modal" id="confirmModal" aria-labelledby="confirmTitle">
+    <div class="modal-card modal-card-confirm">
+      <div class="modal-icon" id="confirmIcon" aria-hidden="true">⚠️</div>
+      <span class="modal-eyebrow" id="confirmEyebrow">CONFIRMATION</span>
+      <h2 class="modal-title" id="confirmTitle">Leave Level?</h2>
+      <p class="modal-desc" id="confirmDesc">Your current puzzle progress will be lost.</p>
+      <div class="modal-sub-row">
+        <button type="button" class="btn-primary btn-compact" id="confirmCancelBtn">Stay</button>
+        <button type="button" class="btn-danger-solid" id="confirmOkBtn">Leave</button>
       </div>
     </div>
   </dialog>

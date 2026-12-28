@@ -13,6 +13,9 @@ window.ColorPour = window.ColorPour || {};
       this.noiseBuffer = null;
       this.muted = false;
       this.hapticsEnabled = true;
+      this.musicEnabled = false;
+      this._musicTimer = null;
+      this._musicStep = 0;
       this._bindGlobalUnlock();
     }
 
@@ -67,11 +70,80 @@ window.ColorPour = window.ColorPour || {};
       }
     }
 
+    setVolume(val) {
+      const clamped = Math.max(0, Math.min(1, Number(val)));
+      this.volume = clamped;
+      if (this.master && this.ctx && !this.muted) {
+        this.master.gain.setValueAtTime(clamped, this.ctx.currentTime);
+      }
+    }
+
     setMuted(flag) {
       this.muted = Boolean(flag);
       if (this.master && this.ctx) {
-        this.master.gain.setValueAtTime(this.muted ? 0 : 0.72, this.ctx.currentTime);
+        const target = this.muted ? 0 : (this.volume !== undefined ? this.volume : 0.72);
+        this.master.gain.setValueAtTime(target, this.ctx.currentTime);
       }
+      if (this.muted) this._stopMusicLoop();
+      else if (this.musicEnabled) this._startMusicLoop();
+    }
+
+    setMusicEnabled(flag) {
+      this.musicEnabled = Boolean(flag);
+      if (this.musicEnabled && !this.muted) {
+        this.unlock();
+        this._startMusicLoop();
+      } else {
+        this._stopMusicLoop();
+      }
+    }
+
+    _startMusicLoop() {
+      if (this._musicTimer) return;
+      const chords = [
+        [261.63, 329.63, 392.0], // Cmaj
+        [220.0,  261.63, 329.63], // Am
+        [174.61, 220.0,  261.63], // Fmaj
+        [196.0,  246.94, 293.66]  // Gmaj
+      ];
+      const playPad = () => {
+        if (!this.musicEnabled || this.muted) return;
+        const ctx = this._ensureContext();
+        if (!ctx || ctx.state !== 'running') return;
+        const now = ctx.currentTime;
+        const chord = chords[this._musicStep % chords.length];
+        this._musicStep++;
+        chord.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
+          gain.gain.linearRampToValueAtTime(0.045, now + idx * 0.14 + 0.9);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 3.0);
+          osc.connect(gain);
+          gain.connect(this.master);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 3.1);
+        });
+      };
+      playPad();
+      this._musicTimer = setInterval(playPad, 3200);
+    }
+
+    _stopMusicLoop() {
+      if (this._musicTimer) {
+        clearInterval(this._musicTimer);
+        this._musicTimer = null;
+      }
+    }
+
+    playScratch() {
+      if (this.muted) return;
+      const ctx = this._ensureContext();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      this._tone(1100 + Math.random() * 500, 'sine', ctx.currentTime, 0.045, 0.09);
     }
 
     setHapticsEnabled(flag) {
@@ -81,6 +153,7 @@ window.ColorPour = window.ColorPour || {};
     vibrate(pattern) {
       if (!this.hapticsEnabled) return;
       try {
+        if (navigator && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
         if (navigator && typeof navigator.vibrate === 'function') {
           navigator.vibrate(pattern);
         }
