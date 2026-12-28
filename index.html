@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Color Pour — Midnight Liquid Sort Puzzle</title>
-  <meta name="description" content="A polished, mobile-first HTML5 Water Sort Puzzle app with fluid pouring animations, levels map, procedural audio, and milestone voucher rewards." />
+  <meta name="description" content="A polished, mobile-first HTML5 Water Sort Puzzle app with fluid pouring animations, 50+ infinite levels, player profile settings, and milestone voucher rewards." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" href="favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -21,7 +21,17 @@
   <div class="scene-backdrop" aria-hidden="true">
     <div class="sky-glow"></div>
     <div class="stars-layer"></div>
-    <div class="moon-disc"></div>
+    <!-- Soft drifting firefly / stardust motes -->
+    <div class="fireflies" id="firefliesLayer">
+      <span class="ff ff-1"></span>
+      <span class="ff ff-2"></span>
+      <span class="ff ff-3"></span>
+      <span class="ff ff-4"></span>
+      <span class="ff ff-5"></span>
+      <span class="ff ff-6"></span>
+    </div>
+    <!-- Subtle Crescent Moon tucked cleanly in upper sky -->
+    <div class="moon-crescent"></div>
 
     <svg class="forest-svg" viewBox="0 0 800 180" preserveAspectRatio="none">
       <path class="forest-hill" d="M0,180 L0,128 Q130,85 260,122 T540,110 T800,126 L800,180 Z" />
@@ -38,16 +48,19 @@
          =================================================================== -->
     <section class="screen screen-home active" id="screenHome" aria-label="Home screen">
       <header class="home-top">
-        <div class="app-brand-chip">
-          <img src="favicon.svg" alt="Color Pour icon" class="app-brand-logo" width="32" height="32" />
+        <!-- Player Profile / Brand Chip (tapping opens Settings) -->
+        <button type="button" class="profile-chip" id="homeProfileChip" title="Edit Profile & Settings">
+          <div class="profile-avatar-sm" id="homeAvatarWrap">
+            <img src="favicon.svg" alt="Player avatar" id="homeAvatarImg" width="34" height="34" />
+          </div>
           <div class="app-brand-meta">
-            <span class="app-brand-name">COLOR POUR</span>
+            <span class="app-brand-name" id="homePlayerName">Player</span>
             <span class="app-brand-theme" id="homeThemeLabel">MIDNIGHT</span>
           </div>
-        </div>
+        </button>
 
         <div class="top-icon-pair">
-          <button type="button" class="icon-btn" data-cycle-theme aria-label="Switch scene theme" title="Switch Theme (Midnight / Aurora / Oasis)">
+          <button type="button" class="icon-btn" data-cycle-theme aria-label="Switch scene theme" title="Switch Theme">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="4"></circle>
               <path d="M12 2v2"></path>
@@ -77,15 +90,17 @@
       </header>
 
       <div class="home-hero">
-        <!-- Stable, Crisp Hero Glass Bottles Emblem -->
+        <!-- Animated Luminous Hero Bottles Emblem -->
         <div class="hero-emblem" aria-hidden="true">
           <div class="hero-glow"></div>
+          <div class="hero-ring"></div>
           <div class="mini-bottle mb-left">
             <div class="mb-neck"></div>
             <div class="mb-body">
               <div class="mb-liq l-cyan"></div>
               <div class="mb-liq l-pink"></div>
               <div class="mb-liq l-gold"></div>
+              <span class="mb-bubble b1"></span>
             </div>
           </div>
           <div class="mini-bottle mb-center">
@@ -94,6 +109,7 @@
               <div class="mb-liq l-purple"></div>
               <div class="mb-liq l-green"></div>
               <div class="mb-liq l-gold"></div>
+              <span class="mb-bubble b2"></span>
             </div>
           </div>
           <div class="mini-bottle mb-right">
@@ -102,6 +118,7 @@
               <div class="mb-liq l-pink"></div>
               <div class="mb-liq l-cyan"></div>
               <div class="mb-liq l-purple"></div>
+              <span class="mb-bubble b3"></span>
             </div>
           </div>
         </div>
@@ -124,44 +141,62 @@
         </button>
       </div>
 
-      <!-- Clean Mobile App Bottom Navigation Bar -->
+      <!-- Professional 5-Tab Mobile App Bottom Navigation Bar -->
       <nav class="app-bottom-nav" aria-label="Main navigation">
         <button type="button" class="nav-tab active" data-nav="home" aria-current="page">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            <polyline points="9 22 9 12 15 12 15 22"></polyline>
-          </svg>
+          <span class="nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+          </span>
           <span>Home</span>
         </button>
 
         <button type="button" class="nav-tab" id="openLevelsBtn" data-nav="levels">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-          </svg>
+          <span class="nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+          </span>
           <span>Levels</span>
         </button>
 
         <button type="button" class="nav-tab" id="openRewardsBtn" data-nav="rewards">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 12 20 22 4 22 4 12"></polyline>
-            <rect x="2" y="7" width="20" height="5" rx="1"></rect>
-            <line x1="12" y1="22" x2="12" y2="7"></line>
-            <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
-            <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
-          </svg>
+          <span class="nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 12 20 22 4 22 4 12"></polyline>
+              <rect x="2" y="7" width="20" height="5" rx="1"></rect>
+              <line x1="12" y1="22" x2="12" y2="7"></line>
+              <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+              <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+            </svg>
+          </span>
           <span>Rewards</span>
         </button>
 
         <button type="button" class="nav-tab" id="openHowToBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-            <line x1="12" y1="17" x2="12.01" y2="17"></line>
-          </svg>
+          <span class="nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </span>
           <span>Guide</span>
+        </button>
+
+        <button type="button" class="nav-tab" id="openSettingsBtn" data-nav="settings">
+          <span class="nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </span>
+          <span>Settings</span>
         </button>
       </nav>
     </section>
@@ -207,7 +242,117 @@
     </section>
 
     <!-- ===================================================================
-         SCREEN 4: GAMEPLAY SCREEN
+         SCREEN 4: SETTINGS & PLAYER PROFILE
+         =================================================================== -->
+    <section class="screen screen-sub" id="screenSettings" aria-label="Settings and Profile">
+      <header class="sub-header">
+        <button type="button" class="icon-btn back-btn" data-back-btn aria-label="Back to Home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <div class="sub-header-title">
+          <h2>SETTINGS</h2>
+          <span>Profile, audio &amp; preferences</span>
+        </div>
+        <div class="header-spacer"></div>
+      </header>
+
+      <div class="settings-scroll">
+        <!-- Player Profile Card -->
+        <div class="settings-card">
+          <span class="settings-section-label">PLAYER PROFILE</span>
+          <div class="profile-editor">
+            <div class="avatar-upload-wrap">
+              <img src="favicon.svg" alt="Profile picture" class="profile-avatar-lg" id="settingsAvatarImg" />
+              <label class="avatar-cam-btn" for="avatarFileInput" title="Upload profile photo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </label>
+              <input type="file" id="avatarFileInput" accept="image/*" class="sr-only" />
+            </div>
+
+            <div class="profile-fields">
+              <label class="field-label" for="playerNameInput">Display Name</label>
+              <div class="name-input-row">
+                <input type="text" id="playerNameInput" class="text-input" maxlength="20" placeholder="Enter your name" />
+                <button type="button" class="btn-save-sm" id="saveNameBtn">Save</button>
+              </div>
+              <button type="button" class="link-reset-avatar" id="resetAvatarBtn">Use default icon</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Audio & Visual Preferences -->
+        <div class="settings-card">
+          <span class="settings-section-label">AUDIO &amp; EXPERIENCE</span>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Sound Effects</span>
+              <span class="setting-sub">Liquid pouring, glass clinks &amp; chimes</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggleSound" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Haptic Vibration</span>
+              <span class="setting-sub">Tactile feedback on mobile devices</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggleHaptics" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Sky Animations</span>
+              <span class="setting-sub">Drifting fireflies &amp; starlight effects</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggleEffects" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Scene Theme Selector -->
+        <div class="settings-card">
+          <span class="settings-section-label">SCENE THEME</span>
+          <div class="settings-themes">
+            <button type="button" class="st-theme-btn active" data-set-theme="midnight">
+              <span class="st-swatch sw-midnight"></span>
+              <span>Midnight</span>
+            </button>
+            <button type="button" class="st-theme-btn" data-set-theme="aurora">
+              <span class="st-swatch sw-aurora"></span>
+              <span>Aurora</span>
+            </button>
+            <button type="button" class="st-theme-btn" data-set-theme="sunset">
+              <span class="st-swatch sw-sunset"></span>
+              <span>Oasis</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Data & App Info -->
+        <div class="settings-card">
+          <span class="settings-section-label">DATA &amp; ABOUT</span>
+          <button type="button" class="btn-danger-outline" id="resetProgressBtn">Reset Game Progress</button>
+          <p class="app-version-note">Color Pour v1.2 · Pure HTML5 Canvas &amp; Web Audio</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SCREEN 5: GAMEPLAY SCREEN
          =================================================================== -->
     <section class="screen screen-game" id="screenGame" aria-label="Gameplay screen">
       <!-- Top Game Header -->
@@ -390,7 +535,7 @@
       <ul class="guide-list">
         <li><strong>1. Tap to Lift:</strong> Tap any bottle to pick it up.</li>
         <li><strong>2. Tap to Pour:</strong> Pour into an empty bottle or onto the <em>same top color</em> with free space.</li>
-        <li><strong>3. Sort Pure Colors:</strong> Fill every bottle with 1 pure color to win &amp; unlock Vouchermatic rewards!</li>
+        <li><strong>3. Sort Pure Colors:</strong> Fill every bottle with 1 pure color to earn up to <strong>3 Stars</strong> &amp; unlock Vouchermatic rewards!</li>
       </ul>
       <button type="button" class="btn-primary" id="closeHowToBtn">GOT IT — LET'S PLAY</button>
     </div>

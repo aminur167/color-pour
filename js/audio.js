@@ -12,6 +12,7 @@ window.ColorPour = window.ColorPour || {};
       this.master = null;
       this.noiseBuffer = null;
       this.muted = false;
+      this.hapticsEnabled = true;
       this._bindGlobalUnlock();
     }
 
@@ -73,8 +74,12 @@ window.ColorPour = window.ColorPour || {};
       }
     }
 
+    setHapticsEnabled(flag) {
+      this.hapticsEnabled = Boolean(flag);
+    }
+
     vibrate(pattern) {
-      if (this.muted) return;
+      if (!this.hapticsEnabled) return;
       try {
         if (navigator && typeof navigator.vibrate === 'function') {
           navigator.vibrate(pattern);

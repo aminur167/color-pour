@@ -14,6 +14,10 @@
   const STORAGE_STARS = 'colorPour_stars_v1';
   const STORAGE_THEME = 'colorPour_theme_v1';
   const STORAGE_MUTE = 'colorPour_muted_v1';
+  const STORAGE_HAPTICS = 'colorPour_haptics_v1';
+  const STORAGE_EFFECTS = 'colorPour_effects_v1';
+  const STORAGE_NAME = 'colorPour_playerName_v1';
+  const STORAGE_AVATAR = 'colorPour_avatar_v1';
 
   const THEME_ORDER = ['midnight', 'aurora', 'sunset'];
   const THEME_SHORT = { midnight: 'MIDNIGHT', aurora: 'AURORA', sunset: 'OASIS' };
@@ -25,6 +29,7 @@
       home: document.getElementById('screenHome'),
       levels: document.getElementById('screenLevels'),
       rewards: document.getElementById('screenRewards'),
+      settings: document.getElementById('screenSettings'),
       game: document.getElementById('screenGame')
     },
     homePlayBtn: document.getElementById('homePlayBtn'),
@@ -32,17 +37,34 @@
     homeBestLvl: document.getElementById('homeBestLvl'),
     homeStarsCount: document.getElementById('homeStarsCount'),
     homeRewardsCount: document.getElementById('homeRewardsCount'),
+    homeProfileChip: document.getElementById('homeProfileChip'),
+    homeAvatarImg: document.getElementById('homeAvatarImg'),
+    homePlayerName: document.getElementById('homePlayerName'),
     levelsSubInfo: document.getElementById('levelsSubInfo'),
     modalStars: document.getElementById('modalStars'),
     openLevelsBtn: document.getElementById('openLevelsBtn'),
     openRewardsBtn: document.getElementById('openRewardsBtn'),
     openHowToBtn: document.getElementById('openHowToBtn'),
+    openSettingsBtn: document.getElementById('openSettingsBtn'),
     levelsGrid: document.getElementById('levelsGrid'),
     rewardsList: document.getElementById('rewardsList'),
     backBtns: document.querySelectorAll('[data-back-btn]'),
     muteBtns: [document.getElementById('homeMuteBtn'), document.getElementById('gameMuteBtn')],
     cycleThemeBtns: document.querySelectorAll('[data-cycle-theme]'),
     homeThemeLabel: document.getElementById('homeThemeLabel'),
+    firefliesLayer: document.getElementById('firefliesLayer'),
+
+    // Settings controls
+    settingsAvatarImg: document.getElementById('settingsAvatarImg'),
+    avatarFileInput: document.getElementById('avatarFileInput'),
+    playerNameInput: document.getElementById('playerNameInput'),
+    saveNameBtn: document.getElementById('saveNameBtn'),
+    resetAvatarBtn: document.getElementById('resetAvatarBtn'),
+    toggleSound: document.getElementById('toggleSound'),
+    toggleHaptics: document.getElementById('toggleHaptics'),
+    toggleEffects: document.getElementById('toggleEffects'),
+    settingsThemeBtns: document.querySelectorAll('[data-set-theme]'),
+    resetProgressBtn: document.getElementById('resetProgressBtn'),
 
     stageWrap: document.getElementById('stageWrap'),
     canvas: document.getElementById('gameCanvas'),
@@ -89,6 +111,11 @@
   const state = {
     activeScreen: 'home',
     themeId: 'midnight',
+    playerName: 'Player',
+    avatarData: '',
+    hapticsEnabled: true,
+    effectsEnabled: true,
+    resetConfirmArmed: false,
     level: 1,
     bestLevel: 1,
     clearedMax: 0,
@@ -142,8 +169,23 @@
       const savedMute = localStorage.getItem(STORAGE_MUTE) === 'true';
       SFX.setMuted(savedMute);
       updateMuteUI(savedMute);
+
+      const savedHaptics = localStorage.getItem(STORAGE_HAPTICS);
+      state.hapticsEnabled = savedHaptics === null ? true : savedHaptics === 'true';
+      SFX.setHapticsEnabled(state.hapticsEnabled);
+
+      const savedEffects = localStorage.getItem(STORAGE_EFFECTS);
+      state.effectsEnabled = savedEffects === null ? true : savedEffects === 'true';
+
+      const savedName = localStorage.getItem(STORAGE_NAME);
+      if (savedName && savedName.trim()) state.playerName = savedName.trim();
+
+      const savedAvatar = localStorage.getItem(STORAGE_AVATAR);
+      if (savedAvatar) state.avatarData = savedAvatar;
     } catch (_) {}
 
+    applyProfileUI();
+    applyPreferencesUI();
     applyTheme(state.themeId, false);
     loadLevel(state.level);
     updateHomeSummary();
@@ -189,6 +231,11 @@
       renderLevelsGrid();
     } else if (screenName === 'rewards') {
       renderRewardsList();
+    } else if (screenName === 'settings') {
+      state.resetConfirmArmed = false;
+      if (dom.resetProgressBtn) dom.resetProgressBtn.textContent = 'Reset Game Progress';
+      applyProfileUI();
+      applyPreferencesUI();
     } else if (screenName === 'game') {
       requestAnimationFrame(() => resizeCanvas());
     }
@@ -325,11 +372,64 @@
   // =========================================================================
   // Theme, Audio & Toast
   // =========================================================================
+  function applyProfileUI() {
+    const avatarSrc = state.avatarData || 'favicon.svg';
+    if (dom.homeAvatarImg) dom.homeAvatarImg.src = avatarSrc;
+    if (dom.settingsAvatarImg) dom.settingsAvatarImg.src = avatarSrc;
+    if (dom.homePlayerName) dom.homePlayerName.textContent = state.playerName || 'Player';
+    if (dom.playerNameInput && document.activeElement !== dom.playerNameInput) {
+      dom.playerNameInput.value = state.playerName || 'Player';
+    }
+  }
+
+  function applyPreferencesUI() {
+    if (dom.toggleSound) dom.toggleSound.checked = !SFX.muted;
+    if (dom.toggleHaptics) dom.toggleHaptics.checked = state.hapticsEnabled;
+    if (dom.toggleEffects) dom.toggleEffects.checked = state.effectsEnabled;
+    if (dom.firefliesLayer) dom.firefliesLayer.classList.toggle('off', !state.effectsEnabled);
+  }
+
+  function handleAvatarUpload(file) {
+    if (!file || !file.type.startsWith('image/')) {
+      showToast('Please pick a valid image file');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        // Resize cleanly to a crisp 160x160 square avatar for fast localStorage persistence
+        const size = 160;
+        const off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        const octx = off.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        octx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        state.avatarData = off.toDataURL('image/jpeg', 0.85);
+        try { localStorage.setItem(STORAGE_AVATAR, state.avatarData); } catch (_) {}
+        applyProfileUI();
+        SFX.playSelect();
+        showToast('Profile photo updated!');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
   function applyTheme(themeId, withToast) {
     const theme = THEMES[themeId] || THEMES.midnight;
     state.themeId = theme.id;
     dom.html.setAttribute('data-theme', theme.id);
     if (dom.homeThemeLabel) dom.homeThemeLabel.textContent = THEME_SHORT[theme.id] || theme.label;
+
+    if (dom.settingsThemeBtns) {
+      dom.settingsThemeBtns.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.setTheme === theme.id);
+      });
+    }
 
     try { localStorage.setItem(STORAGE_THEME, theme.id); } catch (_) {}
     if (withToast) {
@@ -1257,6 +1357,16 @@
       SFX.playSelect();
       navigateTo('rewards', true);
     });
+    dom.openSettingsBtn.addEventListener('click', () => {
+      SFX.playSelect();
+      navigateTo('settings', true);
+    });
+    if (dom.homeProfileChip) {
+      dom.homeProfileChip.addEventListener('click', () => {
+        SFX.playSelect();
+        navigateTo('settings', true);
+      });
+    }
     dom.openHowToBtn.addEventListener('click', () => {
       SFX.playSelect();
       if (!dom.howToModal.open) dom.howToModal.showModal();
@@ -1265,6 +1375,94 @@
       SFX.playSelect();
       if (dom.howToModal.open) dom.howToModal.close();
     });
+
+    // Settings screen controls
+    if (dom.avatarFileInput) {
+      dom.avatarFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleAvatarUpload(file);
+        e.target.value = '';
+      });
+    }
+    if (dom.saveNameBtn) {
+      const saveName = () => {
+        const clean = (dom.playerNameInput.value || '').trim().slice(0, 20) || 'Player';
+        state.playerName = clean;
+        try { localStorage.setItem(STORAGE_NAME, clean); } catch (_) {}
+        applyProfileUI();
+        SFX.playSelect();
+        showToast(`Welcome, ${clean}!`);
+      };
+      dom.saveNameBtn.addEventListener('click', saveName);
+      dom.playerNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') saveName();
+      });
+    }
+    if (dom.resetAvatarBtn) {
+      dom.resetAvatarBtn.addEventListener('click', () => {
+        state.avatarData = '';
+        try { localStorage.removeItem(STORAGE_AVATAR); } catch (_) {}
+        applyProfileUI();
+        SFX.playDeselect();
+        showToast('Restored default app icon');
+      });
+    }
+    if (dom.toggleSound) {
+      dom.toggleSound.addEventListener('change', () => {
+        const muted = !dom.toggleSound.checked;
+        SFX.setMuted(muted);
+        updateMuteUI(muted);
+        try { localStorage.setItem(STORAGE_MUTE, String(muted)); } catch (_) {}
+        if (!muted) SFX.playSelect();
+      });
+    }
+    if (dom.toggleHaptics) {
+      dom.toggleHaptics.addEventListener('change', () => {
+        state.hapticsEnabled = dom.toggleHaptics.checked;
+        SFX.setHapticsEnabled(state.hapticsEnabled);
+        try { localStorage.setItem(STORAGE_HAPTICS, String(state.hapticsEnabled)); } catch (_) {}
+        if (state.hapticsEnabled) SFX.vibrate(18);
+      });
+    }
+    if (dom.toggleEffects) {
+      dom.toggleEffects.addEventListener('change', () => {
+        state.effectsEnabled = dom.toggleEffects.checked;
+        try { localStorage.setItem(STORAGE_EFFECTS, String(state.effectsEnabled)); } catch (_) {}
+        applyPreferencesUI();
+        SFX.playSelect();
+      });
+    }
+    if (dom.settingsThemeBtns) {
+      dom.settingsThemeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme, true));
+      });
+    }
+    if (dom.resetProgressBtn) {
+      dom.resetProgressBtn.addEventListener('click', () => {
+        if (!state.resetConfirmArmed) {
+          state.resetConfirmArmed = true;
+          dom.resetProgressBtn.textContent = 'Tap Again to Confirm Reset';
+          SFX.playInvalid();
+          return;
+        }
+        state.resetConfirmArmed = false;
+        dom.resetProgressBtn.textContent = 'Reset Game Progress';
+        state.level = 1;
+        state.bestLevel = 1;
+        state.clearedMax = 0;
+        state.starsMap = {};
+        try {
+          localStorage.removeItem(STORAGE_LEVEL);
+          localStorage.removeItem(STORAGE_BEST);
+          localStorage.removeItem(STORAGE_CLEARED);
+          localStorage.removeItem(STORAGE_STARS);
+        } catch (_) {}
+        loadLevel(1);
+        updateHomeSummary();
+        SFX.playDeselect();
+        showToast('Game progress reset to Level 1');
+      });
+    }
 
     // Header Back Buttons
     dom.backBtns.forEach((btn) => {
@@ -1276,13 +1474,14 @@
       btn.addEventListener('click', cycleTheme);
     });
 
-    // Sound Mute toggles (synced on Home & Game)
+    // Sound Mute toggles (synced on Home, Game & Settings)
     dom.muteBtns.forEach((btn) => {
       if (!btn) return;
       btn.addEventListener('click', () => {
         const next = !SFX.muted;
         SFX.setMuted(next);
         updateMuteUI(next);
+        if (dom.toggleSound) dom.toggleSound.checked = !next;
         try { localStorage.setItem(STORAGE_MUTE, String(next)); } catch (_) {}
         if (!next) SFX.playSelect();
       });
