@@ -8,6 +8,8 @@
 
 **Color Pour** is a mobile-first HTML5 Water Sort Puzzle web app built with **pure HTML5 Canvas, CSS3, and Vanilla JavaScript** — zero external frameworks, zero audio files, and instant load performance across Android, iOS, and desktop browsers.
 
+> **Live Demo:** https://aminur167.github.io/color-pour/
+
 ---
 
 ## Overview
