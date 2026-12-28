@@ -33,7 +33,8 @@ Tap any glass bottle to lift it, then tap another bottle to pour matching lumino
 | **Assist Tools** | **Undo** (step-by-step history with counter), **Smart Hint** (move-scoring solver), **+1 Extra Bottle** (once per stage), and **Restart** |
 | **Scene Themes** | 3 instant-switch atmospheric themes: **Midnight Forest**, **Aurora Dusk**, and **Golden Oasis** (accessible from the top-right header) |
 | **Milestone Rewards** | Built-in Vouchermatic voucher cards unlocked at **Level 1 (`POUR10`)**, **Level 3 (`POUR25`)**, and **Level 5 (`POUR50`)** with one-tap clipboard copy |
-| **PWA & Icon** | Custom vector `favicon.svg` app icon and `manifest.webmanifest` for clean mobile Home Screen installation |
+| **Player Settings** | Dedicated Settings screen with custom **Profile Photo upload** (auto-resized), editable Display Name, Sound/Haptics/Sky Animation toggles, and 2-tap Progress Reset |
+| **PWA & Offline** | Custom vector `favicon.svg` app icon, `manifest.webmanifest`, and offline-ready Service Worker (`sw.js`) |
 
 ---
 
@@ -69,6 +70,7 @@ color-pour/
 ├── style.css             # Glassmorphism UI, 3 themes, responsive grids & floating dock
 ├── favicon.svg           # Custom vector glass-bottle app icon & favicon
 ├── manifest.webmanifest  # Mobile standalone PWA manifest
+├── sw.js                 # Offline-ready PWA service worker
 ├── js/
 │   ├── themes.js         # Scene themes, 10-color liquid palette & milestone voucher configs
 │   ├── audio.js          # Web Audio API water-pour synth, chimes & Android haptics

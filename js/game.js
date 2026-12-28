@@ -70,6 +70,7 @@
     canvas: document.getElementById('gameCanvas'),
     movesVal: document.getElementById('movesVal'),
     sortedVal: document.getElementById('sortedVal'),
+    levelBadge: document.getElementById('levelBadge'),
     levelTitle: document.getElementById('levelTitle'),
     rewardHint: document.getElementById('rewardHint'),
     tapGuide: document.getElementById('tapGuide'),
@@ -194,6 +195,11 @@
     try {
       window.history.replaceState({ screen: 'home' }, '', '#home');
     } catch (_) {}
+
+    // Register lightweight offline PWA service worker when served over HTTP(S)
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
 
     bindEvents();
 
@@ -1464,10 +1470,17 @@
       });
     }
 
-    // Header Back Buttons
+    // Header Back Buttons + Level badge shortcut to Level Select
     dom.backBtns.forEach((btn) => {
       btn.addEventListener('click', handleBackAction);
     });
+    if (dom.levelBadge) {
+      dom.levelBadge.addEventListener('click', () => {
+        if (state.pour) return;
+        SFX.playSelect();
+        navigateTo('levels', true);
+      });
+    }
 
     // Theme toggle buttons (top-right next to Sound on Home & Game)
     dom.cycleThemeBtns.forEach((btn) => {
@@ -1513,7 +1526,7 @@
       if (dom.winModal.open) dom.winModal.close();
       SFX.playDeselect();
       loadLevel(state.level + 1);
-      handleBackAction();
+      navigateTo('home', true);
     });
   }
 
