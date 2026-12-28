@@ -1,0 +1,18 @@
+{
+  "name": "Color Pour — Liquid Sort Puzzle",
+  "short_name": "Color Pour",
+  "description": "Mobile-first HTML5 Water Sort Puzzle with fluid pouring animations and milestone rewards.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070d21",
+  "theme_color": "#070d21",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

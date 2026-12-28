@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#132456"/>
+      <stop offset="100%" stop-color="#070d21"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.5"/>
+    </linearGradient>
+    <clipPath id="bottleClip">
+      <path d="M51 24 H77 V38 C77 45 92 49 92 60 V94 C92 104 84 110 74 110 H54 C44 110 36 104 36 94 V60 C36 49 51 45 51 38 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- App Icon Rounded Square -->
+  <rect width="128" height="128" rx="30" fill="url(#bg)"/>
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+
+  <!-- Soft Aura Glow -->
+  <circle cx="64" cy="74" r="38" fill="#38bdf8" opacity="0.16"/>
+
+  <!-- Glass Bottle Fill -->
+  <path d="M51 24 H77 V38 C77 45 92 49 92 60 V94 C92 104 84 110 74 110 H54 C44 110 36 104 36 94 V60 C36 49 51 45 51 38 Z" fill="rgba(255,255,255,0.08)"/>
+
+  <!-- 3 Vibrant Liquid Layers Clipped Inside Bottle -->
+  <g clip-path="url(#bottleClip)">
+    <rect x="34" y="88" width="60" height="26" fill="#facc15"/>
+    <rect x="34" y="68" width="60" height="21" fill="#ff2e93"/>
+    <path d="M34 52 Q49 47 64 52 T94 52 V70 H34 Z" fill="#14d4f4"/>
+    <path d="M34 52 Q49 47 64 52 T94 52" fill="none" stroke="#a5f3fc" stroke-width="2.5"/>
+  </g>
+
+  <!-- Bottle Outline & Neck Lip -->
+  <path d="M51 24 H77 V38 C77 45 92 49 92 60 V94 C92 104 84 110 74 110 H54 C44 110 36 104 36 94 V60 C36 49 51 45 51 38 Z" fill="none" stroke="url(#rim)" stroke-width="3.5"/>
+  <rect x="46" y="18" width="36" height="8" rx="4" fill="#1b3068" stroke="url(#rim)" stroke-width="2.8"/>
+
+  <!-- Specular Glass Highlight -->
+  <line x1="45" y1="62" x2="45" y2="95" stroke="rgba(255,255,255,0.38)" stroke-width="3.5" stroke-linecap="round"/>
+</svg>
